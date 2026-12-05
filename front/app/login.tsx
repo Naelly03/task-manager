@@ -4,20 +4,29 @@ import { ScrollView, StyleSheet, Text } from 'react-native';
 
 import { Botao, Campo, estilos, LinkTexto, Tela } from '@/components/ui';
 import { useAuth } from '@/contexts/AuthContext';
+import { useMensagem } from '@/contexts/MensagemContext';
+import { mensagemDeErro } from '@/services/api';
 
 export default function Login() {
   const { entrar } = useAuth();
+  const mostrarMensagem = useMensagem();
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
   const [erros, setErros] = useState<{ email?: string; senha?: string }>({});
 
-  function enviar() {
+  async function enviar() {
     const emailValido = /^\S+@\S+\.\S+$/.test(email.trim());
     setErros({
       email: emailValido ? undefined : 'Informe um e-mail válido',
       senha: senha ? undefined : 'Informe a senha',
     });
-    if (emailValido && senha) entrar();
+    if (!emailValido || !senha) return;
+
+    try {
+      await entrar(email.trim(), senha);
+    } catch (erro) {
+      mostrarMensagem(mensagemDeErro(erro), 'erro');
+    }
   }
 
   return (

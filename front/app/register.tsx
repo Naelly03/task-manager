@@ -4,6 +4,7 @@ import { ScrollView, StyleSheet, Text } from 'react-native';
 
 import { Botao, Campo, estilos, LinkTexto, Tela } from '@/components/ui';
 import { useMensagem } from '@/contexts/MensagemContext';
+import { api, mensagemDeErro } from '@/services/api';
 
 export default function Register() {
   const mostrarMensagem = useMensagem();
@@ -12,7 +13,7 @@ export default function Register() {
   const [senha, setSenha] = useState('');
   const [erros, setErros] = useState<{ nome?: string; email?: string; senha?: string }>({});
 
-  function enviar() {
+  async function enviar() {
     const emailValido = /^\S+@\S+\.\S+$/.test(email.trim());
     setErros({
       nome: nome.trim() ? undefined : 'Informe o nome',
@@ -21,9 +22,13 @@ export default function Register() {
     });
     if (!nome.trim() || !emailValido || senha.length < 6) return;
 
-    // TEMPORÁRIO: na integração, chamar POST /auth/register antes de voltar.
-    mostrarMensagem('Cadastro validado (ainda sem API)');
-    router.back();
+    try {
+      await api.post('/auth/register', { nome: nome.trim(), email: email.trim(), senha });
+      mostrarMensagem('Conta criada com sucesso');
+      router.back();
+    } catch (erro) {
+      mostrarMensagem(mensagemDeErro(erro), 'erro');
+    }
   }
 
   return (

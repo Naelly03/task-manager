@@ -8,6 +8,8 @@ import { BotaoMais, Cabecalho, estilos, Opcoes, Tela } from '@/components/ui';
 import { cores } from '@/constants/cores';
 import { useAuth } from '@/contexts/AuthContext';
 import { useDados } from '@/contexts/DadosContext';
+import { useMensagem } from '@/contexts/MensagemContext';
+import { mensagemDeErro } from '@/services/api';
 import { paraBR } from '@/utils/data';
 
 type Situacao = 'todas' | 'pendentes' | 'concluidas';
@@ -23,6 +25,7 @@ const NOMES_PRIORIDADE = { baixa: 'Baixa', media: 'Média', alta: 'Alta' };
 export default function Tasks() {
   const { sair } = useAuth();
   const { tarefas, categorias, alternarConcluida } = useDados();
+  const mostrarMensagem = useMensagem();
   const [situacao, setSituacao] = useState<Situacao>('todas');
   const [categoriaId, setCategoriaId] = useState<number | null>(null);
 
@@ -69,7 +72,11 @@ export default function Tasks() {
                 accessibilityState={{ checked: item.concluida }}
                 accessibilityLabel={`Concluir ${item.titulo}`}
                 hitSlop={12}
-                onPress={() => alternarConcluida(item.id)}>
+                onPress={() =>
+                  alternarConcluida(item.id).catch((erro) =>
+                    mostrarMensagem(mensagemDeErro(erro), 'erro'),
+                  )
+                }>
                 <Ionicons
                   name={item.concluida ? 'checkbox' : 'square-outline'}
                   size={24}

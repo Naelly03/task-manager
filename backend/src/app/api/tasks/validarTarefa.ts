@@ -6,17 +6,21 @@ type DadosTarefa = {
   descricao?: unknown;
   prazo?: unknown;
   categoria_id?: unknown;
-  concluida?: unknown;
+  prioridade?: unknown;
 };
+
+const PRIORIDADES = ["baixa", "media", "alta"];
 
 export async function validarTarefa(dados: DadosTarefa, usuarioId: number) {
   const titulo = String(dados.titulo ?? "").trim();
   const descricao = String(dados.descricao ?? "").trim();
   const prazo = dataValida(String(dados.prazo ?? ""));
   const categoriaId = Number(dados.categoria_id);
+  const prioridade = String(dados.prioridade ?? "media");
 
   if (!titulo) return { erro: "Informe o título" };
   if (!prazo) return { erro: "Informe uma data válida (AAAA-MM-DD)" };
+  if (!PRIORIDADES.includes(prioridade)) return { erro: "Escolha uma prioridade válida" };
 
   const categoria = await prisma.categoria.findFirst({
     where: { id: categoriaId || 0, usuario_id: usuarioId },
@@ -29,7 +33,7 @@ export async function validarTarefa(dados: DadosTarefa, usuarioId: number) {
       descricao: descricao || null,
       prazo,
       categoria_id: categoria.id,
-      concluida: dados.concluida === true,
+      prioridade,
     },
   };
 }

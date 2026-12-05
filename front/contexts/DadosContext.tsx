@@ -1,7 +1,9 @@
-import { createContext, ReactNode, useContext, useState } from 'react';
+import { createContext, ReactNode, useContext, useEffect, useState } from 'react';
 
-// TEMPORÁRIO: os dados ficam só na memória e somem ao fechar o app.
-// Na integração: trocar o corpo de cada função por uma chamada à API com Axios.
+import { useAuth } from '@/contexts/AuthContext';
+import { useMensagem } from '@/contexts/MensagemContext';
+import { api, mensagemDeErro, naoAutorizado } from '@/services/api';
+
 
 export type Prioridade = 'baixa' | 'media' | 'alta';
 
@@ -25,42 +27,67 @@ export type DadosTarefa = Omit<Tarefa, 'id' | 'concluida'>;
 type Dados = {
   categorias: Categoria[];
   tarefas: Tarefa[];
-  salvarCategoria: (nome: string, id?: number) => void;
-  excluirCategoria: (id: number) => void;
-  salvarTarefa: (dados: DadosTarefa, id?: number) => void;
-  alternarConcluida: (id: number) => void;
-  excluirTarefa: (id: number) => void;
+  salvarCategoria: (nome: string, id?: number) => Promise<void>;
+  excluirCategoria: (id: number) => Promise<void>;
+  salvarTarefa: (dados: DadosTarefa, id?: number) => Promise<void>;
+  alternarConcluida: (id: number) => Promise<void>;
+  excluirTarefa: (id: number) => Promise<void>;
 };
 
 const DadosContext = createContext<Dados | null>(null);
 
-const proximoId = (lista: { id: number }[]) => Math.max(0, ...lista.map((item) => item.id)) + 1;
-
 export function DadosProvider({ children }: { children: ReactNode }) {
+  const { logado, sair } = useAuth();
+  const mostrarMensagem = useMensagem();
   const [categorias, setCategorias] = useState<Categoria[]>([]);
   const [tarefas, setTarefas] = useState<Tarefa[]>([]);
+
+  async function carregar() {
+    const respostaCategorias = await api.get('/categories');
+    const respostaTarefas = await api.get('/tasks');
+    setCategorias(respostaCategorias.data);
+    setTarefas(respostaTarefas.data);
+  }
+
+  useEffect(() => {
+    if (!logado) {
+      setCategorias([]);
+      setTarefas([]);
+      return;
+    }
+    carregar().catch((erro) => {
+      if (naoAutorizado(erro)) sair();
+      else mostrarMensagem(mensagemDeErro(erro), 'erro');
+    });
+  }, [logado]);
 
   const valor: Dados = {
     categorias,
     tarefas,
-    salvarCategoria: (nome, id) =>
-      setCategorias((atual) =>
-        id
-          ? atual.map((c) => (c.id === id ? { ...c, nome } : c))
-          : [...atual, { id: proximoId(atual), nome }],
-      ),
-    excluirCategoria: (id) => setCategorias((atual) => atual.filter((c) => c.id !== id)),
-    salvarTarefa: (dados, id) =>
-      setTarefas((atual) =>
-        id
-          ? atual.map((t) => (t.id === id ? { ...t, ...dados } : t))
-          : [...atual, { ...dados, id: proximoId(atual), concluida: false }],
-      ),
-    alternarConcluida: (id) =>
-      setTarefas((atual) =>
-        atual.map((t) => (t.id === id ? { ...t, concluida: !t.concluida } : t)),
-      ),
-    excluirTarefa: (id) => setTarefas((atual) => atual.filter((t) => t.id !== id)),
+    salvarCategoria: async (nome, id) => {
+      if (id) await api.put(`/categories/${id}`, { nome });
+      else await api.post('/categories', { nome });
+      await carregar();
+    },
+    excluirCategoria: async (id) => {
+      await api.delete(`/categories/${id}`);
+      await carregar();
+    },
+    salvarTarefa: async (dados, id) => {
+      if (id) await api.put(`/tasks/${id}`, dados);
+      else await api.post('/tasks', dados);
+      await carregar();
+    },
+    alternarConcluida: async (id) => {
+      const tarefa = tarefas.find((t) => t.id === id);
+      if (!tarefa) return;
+      await api.put(`/tasks/${id}`, { ...tarefa, concluida: !tarefa.concluida });
+      await carregar();
+    },
+    excluirTarefa: async (id) => {
+      await api.delete(`/tasks/${id}`);
+      await carregar();
+    },
   };
 
   return <DadosContext.Provider value={valor}>{children}</DadosContext.Provider>;

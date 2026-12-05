@@ -6,7 +6,9 @@ import { DadosProvider } from '@/contexts/DadosContext';
 import { MensagemProvider } from '@/contexts/MensagemContext';
 
 function Rotas() {
-  const { logado } = useAuth();
+  const { logado, carregando } = useAuth();
+
+  if (carregando) return null;
 
   // Stack.Protected: só deixa abrir as telas do grupo quando `guard` é true.
   return (
@@ -29,12 +31,12 @@ function Rotas() {
 export default function RootLayout() {
   return (
     <AuthProvider>
-      <DadosProvider>
-        <MensagemProvider>
+      <MensagemProvider>
+        <DadosProvider>
           <Rotas />
           <StatusBar style="dark" />
-        </MensagemProvider>
-      </DadosProvider>
+        </DadosProvider>
+      </MensagemProvider>
     </AuthProvider>
   );
 }

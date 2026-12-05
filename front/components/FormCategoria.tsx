@@ -6,6 +6,7 @@ import { Botao, Cabecalho, Campo, estilos, Tela } from '@/components/ui';
 import { Categoria, useDados } from '@/contexts/DadosContext';
 import { useMensagem } from '@/contexts/MensagemContext';
 import { useExcluirCategoria } from '@/hooks/useExcluirCategoria';
+import { mensagemDeErro } from '@/services/api';
 
 /** Usado para criar (sem `categoria`) e para editar (com `categoria`). */
 export function FormCategoria({ categoria }: { categoria?: Categoria }) {
@@ -16,14 +17,18 @@ export function FormCategoria({ categoria }: { categoria?: Categoria }) {
   const [nome, setNome] = useState(categoria?.nome ?? '');
   const [erro, setErro] = useState<string>();
 
-  function salvar() {
+  async function salvar() {
     if (!nome.trim()) {
       setErro('Informe o nome da categoria');
       return;
     }
-    salvarCategoria(nome.trim(), categoria?.id);
-    mostrarMensagem('Categoria salva com sucesso');
-    router.back();
+    try {
+      await salvarCategoria(nome.trim(), categoria?.id);
+      mostrarMensagem('Categoria salva com sucesso');
+      router.back();
+    } catch (erro) {
+      mostrarMensagem(mensagemDeErro(erro), 'erro');
+    }
   }
 
   return (

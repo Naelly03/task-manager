@@ -1,21 +1,41 @@
-import { createContext, ReactNode, useContext, useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { createContext, ReactNode, useContext, useEffect, useState } from 'react';
 
-// TEMPORÁRIO: só guarda se está logado, sem conferir e-mail e senha.
-// Na integração: chamar POST /auth/login e salvar o token no AsyncStorage.
+import { api } from '@/services/api';
+
 type Auth = {
   logado: boolean;
-  entrar: () => void;
-  sair: () => void;
+  carregando: boolean;
+  entrar: (email: string, senha: string) => Promise<void>;
+  sair: () => Promise<void>;
 };
 
 const AuthContext = createContext<Auth | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [logado, setLogado] = useState(false);
+  const [carregando, setCarregando] = useState(true);
+
+  useEffect(() => {
+    AsyncStorage.getItem('token').then((token) => {
+      setLogado(!!token);
+      setCarregando(false);
+    });
+  }, []);
+
+  async function entrar(email: string, senha: string) {
+    const resposta = await api.post('/auth/login', { email, senha });
+    await AsyncStorage.setItem('token', resposta.data.token);
+    setLogado(true);
+  }
+
+  async function sair() {
+    await AsyncStorage.removeItem('token');
+    setLogado(false);
+  }
 
   return (
-    <AuthContext.Provider
-      value={{ logado, entrar: () => setLogado(true), sair: () => setLogado(false) }}>
+    <AuthContext.Provider value={{ logado, carregando, entrar, sair }}>
       {children}
     </AuthContext.Provider>
   );

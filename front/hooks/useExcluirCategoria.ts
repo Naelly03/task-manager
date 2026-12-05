@@ -2,6 +2,7 @@ import { Alert } from 'react-native';
 
 import { useDados } from '@/contexts/DadosContext';
 import { useMensagem } from '@/contexts/MensagemContext';
+import { mensagemDeErro } from '@/services/api';
 
 /** Exclusão com confirmação, usada na lista e no formulário. */
 export function useExcluirCategoria() {
@@ -19,10 +20,14 @@ export function useExcluirCategoria() {
       {
         text: 'Excluir',
         style: 'destructive',
-        onPress: () => {
-          depois?.();
-          excluirCategoria(id);
-          mostrarMensagem('Categoria excluída');
+        onPress: async () => {
+          try {
+            await excluirCategoria(id);
+            mostrarMensagem('Categoria excluída');
+            depois?.();
+          } catch (erro) {
+            mostrarMensagem(mensagemDeErro(erro), 'erro');
+          }
         },
       },
     ]);

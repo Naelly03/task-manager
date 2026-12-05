@@ -35,6 +35,7 @@ model Tarefa {
   descricao    String?
   prazo        DateTime  @db.Date
   concluida    Boolean   @default(false)
+  prioridade   String    @default("media")
   categoria_id Int
   usuario_id   Int
   categoria    Categoria @relation(fields: [categoria_id], references: [id])

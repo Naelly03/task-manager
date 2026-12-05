@@ -30,7 +30,11 @@ export async function PUT(req: Request, { params }: Params) {
   const validada = await validarTarefa(dados, usuarioId);
   if (!validada.tarefa) return Response.json({ erro: validada.erro }, { status: 400 });
 
-  const atualizada = await prisma.tarefa.update({ where: { id: tarefa.id }, data: validada.tarefa });
+  const concluida = typeof dados.concluida === "boolean" ? dados.concluida : tarefa.concluida;
+  const atualizada = await prisma.tarefa.update({
+    where: { id: tarefa.id },
+    data: { ...validada.tarefa, concluida },
+  });
   return Response.json(formatarTarefa(atualizada));
 }
 

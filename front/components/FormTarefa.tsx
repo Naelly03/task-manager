@@ -6,6 +6,7 @@ import { Seletor } from '@/components/Seletor';
 import { Botao, Cabecalho, Campo, estilos, Opcoes, Tela } from '@/components/ui';
 import { Prioridade, Tarefa, useDados } from '@/contexts/DadosContext';
 import { useMensagem } from '@/contexts/MensagemContext';
+import { mensagemDeErro } from '@/services/api';
 import { mascaraData, paraBR, paraISO } from '@/utils/data';
 
 const PRIORIDADES: { valor: Prioridade; rotulo: string }[] = [
@@ -28,7 +29,7 @@ export function FormTarefa({ tarefa }: { tarefa?: Tarefa }) {
 
   const categoria = categorias.find((c) => c.id === categoriaId);
 
-  function salvar() {
+  async function salvar() {
     const prazoISO = paraISO(prazo);
     const novosErros = {
       titulo: titulo.trim() ? undefined : 'Informe o título',
@@ -38,18 +39,22 @@ export function FormTarefa({ tarefa }: { tarefa?: Tarefa }) {
     setErros(novosErros);
     if (!titulo.trim() || !categoria || !prazoISO) return;
 
-    salvarTarefa(
-      {
-        titulo: titulo.trim(),
-        descricao: descricao.trim(),
-        categoria_id: categoria.id,
-        prazo: prazoISO,
-        prioridade,
-      },
-      tarefa?.id,
-    );
-    mostrarMensagem('Tarefa salva com sucesso');
-    router.back();
+    try {
+      await salvarTarefa(
+        {
+          titulo: titulo.trim(),
+          descricao: descricao.trim(),
+          categoria_id: categoria.id,
+          prazo: prazoISO,
+          prioridade,
+        },
+        tarefa?.id,
+      );
+      mostrarMensagem('Tarefa salva com sucesso');
+      router.back();
+    } catch (erro) {
+      mostrarMensagem(mensagemDeErro(erro), 'erro');
+    }
   }
 
   function confirmarExclusao(id: number) {
@@ -58,10 +63,14 @@ export function FormTarefa({ tarefa }: { tarefa?: Tarefa }) {
       {
         text: 'Excluir',
         style: 'destructive',
-        onPress: () => {
-          router.back();
-          excluirTarefa(id);
-          mostrarMensagem('Tarefa excluída');
+        onPress: async () => {
+          try {
+            await excluirTarefa(id);
+            mostrarMensagem('Tarefa excluída');
+            router.back();
+          } catch (erro) {
+            mostrarMensagem(mensagemDeErro(erro), 'erro');
+          }
         },
       },
     ]);

@@ -16,7 +16,7 @@ Tem cadastro e login de usuários (token JWT), categorias e tarefas.
 |---|---|---|
 | `usuarios` | id, nome, email, senha, criado_em | — |
 | `categorias` | id, nome, usuario_id | usuario_id → usuarios.id |
-| `tarefas` | id, titulo, descricao, prazo, concluida, categoria_id, usuario_id | categoria_id → categorias.id, usuario_id → usuarios.id |
+| `tarefas` | id, titulo, descricao, prazo, concluida, prioridade, categoria_id, usuario_id | categoria_id → categorias.id, usuario_id → usuarios.id |
 
 ## Como rodar
 
@@ -63,11 +63,11 @@ Todas as rotas, menos as de `/auth`, precisam do cabeçalho `Authorization: Bear
 | PUT | `/api/categories/:id` | Edita categoria (`nome`) |
 | DELETE | `/api/categories/:id` | Exclui categoria (só se não tiver tarefas) |
 | GET | `/api/tasks` | Lista as tarefas do usuário |
-| POST | `/api/tasks` | Cria tarefa (`titulo`, `descricao`, `prazo`, `categoria_id`) |
+| POST | `/api/tasks` | Cria tarefa (`titulo`, `descricao`, `prazo`, `categoria_id`, `prioridade`) |
 | GET | `/api/tasks/:id` | Mostra uma tarefa |
 | PUT | `/api/tasks/:id` | Edita tarefa (mesmos campos + `concluida`) |
 | DELETE | `/api/tasks/:id` | Exclui tarefa |
 
-O `prazo` é enviado e devolvido no formato `AAAA-MM-DD`.
+O `prazo` é enviado e devolvido no formato `AAAA-MM-DD`. A `prioridade` pode ser `baixa`, `media` ou `alta`.
 
 Quando algo dá errado, a API responde com `{ "erro": "mensagem" }` e o status: 400 (dado inválido), 401 (não logado), 404 (não encontrado) ou 409 (conflito).
