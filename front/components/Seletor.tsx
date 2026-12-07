@@ -4,7 +4,6 @@ import { Modal, Pressable, ScrollView, StyleSheet, Text } from 'react-native';
 import { estilos } from '@/components/ui';
 import { cores } from '@/constants/cores';
 
-/** Lista suspensa ("Categoria ▾") feita com Modal, sem biblioteca extra. */
 export function Seletor({
   texto,
   opcoes,

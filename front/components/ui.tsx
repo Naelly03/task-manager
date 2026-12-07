@@ -12,7 +12,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { cores } from '@/constants/cores';
 
-/** Base de todas as telas: respeita o entalhe e o teclado. */
 export function Tela({ children, nasAbas }: { children: ReactNode; nasAbas?: boolean }) {
   return (
     <SafeAreaView style={estilos.tela} edges={nasAbas ? ['top'] : ['top', 'bottom']}>
@@ -23,7 +22,6 @@ export function Tela({ children, nasAbas }: { children: ReactNode; nasAbas?: boo
   );
 }
 
-/** Título à esquerda e uma ação (Sair, Cancelar) à direita. */
 export function Cabecalho({
   titulo,
   acao,
@@ -43,7 +41,6 @@ export function Cabecalho({
   );
 }
 
-/** Campo de texto com rótulo e erro em vermelho abaixo. */
 export function Campo({
   rotulo,
   erro,
@@ -89,7 +86,6 @@ export function Botao({
   );
 }
 
-/** Link de texto centralizado (Criar conta, Já tenho conta). */
 export function LinkTexto({ titulo, onPress }: { titulo: string; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} hitSlop={12}>
@@ -98,7 +94,6 @@ export function LinkTexto({ titulo, onPress }: { titulo: string; onPress: () => 
   );
 }
 
-/** Botões lado a lado em que só um fica marcado. */
 export function Opcoes<T extends string>({
   opcoes,
   valor,
@@ -127,7 +122,6 @@ export function Opcoes<T extends string>({
   );
 }
 
-/** Botão "+" no canto inferior direito. */
 export function BotaoMais({ rotulo, onPress }: { rotulo: string; onPress: () => void }) {
   return (
     <Pressable accessibilityLabel={rotulo} onPress={onPress} style={estilos.mais}>

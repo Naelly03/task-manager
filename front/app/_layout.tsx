@@ -10,7 +10,6 @@ function Rotas() {
 
   if (carregando) return null;
 
-  // Stack.Protected: só deixa abrir as telas do grupo quando `guard` é true.
   return (
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Protected guard={logado}>

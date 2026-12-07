@@ -8,7 +8,6 @@ import { useMensagem } from '@/contexts/MensagemContext';
 import { useExcluirCategoria } from '@/hooks/useExcluirCategoria';
 import { mensagemDeErro } from '@/services/api';
 
-/** Usado para criar (sem `categoria`) e para editar (com `categoria`). */
 export function FormCategoria({ categoria }: { categoria?: Categoria }) {
   const { salvarCategoria } = useDados();
   const mostrarMensagem = useMensagem();

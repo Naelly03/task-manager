@@ -10,8 +10,7 @@ const MensagemContext = createContext<((texto: string, tipo?: Mensagem['tipo']) 
   null,
 );
 
-// Mensagem de sucesso/erro no rodapé. Fica acima das telas, por isso
-// continua visível mesmo depois de o formulário fechar.
+
 export function MensagemProvider({ children }: { children: ReactNode }) {
   const [mensagem, setMensagem] = useState<Mensagem | null>(null);
   const { bottom } = useSafeAreaInsets();

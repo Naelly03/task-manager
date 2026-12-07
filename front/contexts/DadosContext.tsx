@@ -17,7 +17,7 @@ export type Tarefa = {
   titulo: string;
   descricao: string;
   categoria_id: number;
-  prazo: string; // AAAA-MM-DD
+  prazo: string;
   prioridade: Prioridade;
   concluida: boolean;
 };

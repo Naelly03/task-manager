@@ -15,7 +15,6 @@ const PRIORIDADES: { valor: Prioridade; rotulo: string }[] = [
   { valor: 'alta', rotulo: 'Alta' },
 ];
 
-/** Usado para criar (sem `tarefa`) e para editar (com `tarefa`). */
 export function FormTarefa({ tarefa }: { tarefa?: Tarefa }) {
   const { categorias, salvarTarefa, excluirTarefa } = useDados();
   const mostrarMensagem = useMensagem();

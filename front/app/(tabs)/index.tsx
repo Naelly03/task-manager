@@ -31,7 +31,6 @@ export default function Tasks() {
 
   const categoriaFiltro = categorias.find((c) => c.id === categoriaId);
 
-  // Filtros por situação e por categoria (RF14 e RF15)
   const visiveis = tarefas.filter(
     (t) =>
       (situacao === 'todas' || t.concluida === (situacao === 'concluidas')) &&
