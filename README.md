@@ -64,7 +64,7 @@ Depois:
 ```bash
 cd front
 npm install
-npx expo start
+npx expo start -c
 ```
 
 Abra o app pelo Expo Go no celular (na mesma rede Wi-Fi do computador) ou em um emulador.
